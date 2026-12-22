@@ -12,6 +12,15 @@
   "plugins": ["typescript", "oxc", "react", "import"],
   "rules": {
     "no-unassigned-import": "off",
+    // Off on purpose (2026-12-14, dependency-upgrades-2026-12 plan): `i18next.init()`,
+    // `i18next.t` and `i18next.changeLanguage()` on the DEFAULT instance are i18next's
+    // documented idiom, and src/i18n exports its own `t`, so the named-import rewrite the
+    // rule asks for would be churn. Background: until expo 58.1 the `import` plugin resolved
+    // nothing here — `tsconfig.json` extends `expo/tsconfig.base`, expo's `exports` map did
+    // not expose that path, oxlint's resolver failed silently and every cross-module import
+    // rule was a no-op. expo 58.1 exports `./tsconfig.base`, so these rules are live for the
+    // first time; this was the only one that fired (5 sites, all i18next).
+    "import/no-named-as-default-member": "off",
     "react-in-jsx-scope": "off",
     "react/no-unstable-nested-components": ["warn", { "allowAsProps": true }],
     "style-prop-object": "off",

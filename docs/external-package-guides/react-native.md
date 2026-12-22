@@ -1,6 +1,6 @@
 # React Native Guide
 
-Last refreshed: 2026-10-17 (RN 0.88 / Expo SDK 58)
+Last refreshed: 2026-12-14 (RN 0.88.2)
 
 ## Scope
 
@@ -26,6 +26,34 @@ on purpose. `TextStyle.fontWeight` is a literal union — type weight constants 
 ## Detailed guidance
 
 The sections below are the definitive combined notes for this package or tool. Keep version-specific context when it affects compatibility, but update this single file instead of adding task- or feature-prefixed guides.
+
+### RN 0.88.0 -> 0.88.2 (2026-12-14, Expo 58.1.3's pinned version)
+
+Sources: https://github.com/facebook/react-native/blob/main/CHANGELOG.md (v0.88.1),
+https://github.com/facebook/react-native/releases/tag/v0.88.2. Patch releases, no JS API change.
+`@react-native/jest-preset` follows at `^0.88.2`. Items that can show on Soli's screens:
+
+- 0.88.1 Yoga: flex-shrink blow-up with tiny positive float residuals fixed; measured text keeps
+  its pixel size when rounding to the pixel grid (card ranks, HUD badges — expect identical or
+  sub-pixel-different layout).
+- 0.88.1 iOS: React Native's C/C++/Obj-C is compiled with `-O2` instead of `-Os` in Release
+  (speed over size; the iOS binary may grow slightly); text without a background colour no
+  longer draws a transparent background; `StatusBar` style/visibility works on iOS 27 with
+  `UIViewControllerBasedStatusBarAppearance = YES`; safe-area offset fix for views with a
+  `filter`.
+- 0.88.1 Android text: wrong measured width after reapplying `fontVariationSettings` on a
+  reused `Paint`; underline/strikethrough crash past a truncated layout.
+- 0.88.2 all platforms: `RuntimeScheduler` deadlock when a task destructor schedules work during
+  error cleanup; the touch responder is released when a touch ends after its view unmounted
+  (cards are RN `Pressable`s — `CardVisual.tsx` — that can unmount mid-touch when a tap moves
+  them, so this is the fix closest to the board).
+- 0.88.2 Android: last text line no longer disappears on Android 15+ when glyphs overhang their
+  advance; text decorations redraw after frame-neutral updates; `addViewAt` crash with
+  `startViewTransition`; removing `accessibilityValue` no longer drops `accessibilityLabel`;
+  `fetch` responses are not Base64-encoded for DevTools without a debugger.
+- 0.88.2 iOS: `NativeDeviceInfo.getConstants` data race crash; `RCTInstance` invalidation
+  deadlock; recycled view containers reconciled before Fabric unmount ownership checks.
+- RN 0.89 (2026-12-09) is SDK 59's version — not adopted, see `expo.md`.
 
 ### SDK 58 React Native Notes (RN 0.86 -> 0.88, skipping 0.87)
 

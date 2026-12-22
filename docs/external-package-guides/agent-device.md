@@ -1,6 +1,6 @@
 # Agent Device Guide
 
-Last refreshed: 2026-10-18
+Last refreshed: 2026-12-21 (device verification of 0.22.4 added; package facts from 2026-12-14)
 
 ## Scope
 
@@ -17,15 +17,15 @@ smoke results.
 
 ## Repository-controlled CLI
 
-- Package: `agent-device@0.21.28`, pinned exactly in `devDependencies` (bumped 2026-10-18 from
-  0.19.3).
+- Package: `agent-device@0.22.4`, pinned exactly in `devDependencies` (bumped 2026-12-14 from
+  0.21.28; 0.21.28 came from 0.19.3 on 2026-10-18).
 - Invocation: `yarn ad <command>` from the repository root. The script is named `ad`, not
   `agent-device`: a package script with the same name as a dependency binary makes
   `expo-doctor` fail its "scripts conflict with node_modules/.bin" check (was 19/20).
 - The `ad` script sets `AGENT_DEVICE_IOS_RUNNER_IDLE_STOP_MS=0` so a normal `close` retains the
-  iOS XCTest runner instead of stopping it after five idle minutes. 0.21.28 still reads the
-  variable (`dist/src/runner-retention.js`: default 300000 ms, `0` disables; also documented in
-  `yarn ad help physical-device`). Caveat unchanged: the variable reaches the daemon only when
+  iOS XCTest runner instead of stopping it after five idle minutes. 0.22.4 still reads the
+  variable (the name is still in the bundled `dist/src/*.js`, checked 2026-12-14; 0.21.28:
+  `dist/src/runner-retention.js`, default 300000 ms, `0` disables). Caveat unchanged: the variable reaches the daemon only when
   OUR CLI spawns it — a daemon started by another repo's CLI keeps its own setting.
 - Upgrade by changing the exact dependency version and committing both `package.json` and
   `yarn.lock`.
@@ -35,8 +35,79 @@ smoke results.
   CLI package version is controlled by Git. **One daemon per machine (per
   `AGENT_DEVICE_STATE_DIR`)**: a CLI of a different version replaces a reachable daemon
   (0.21.x clients refuse to replace a NEWER daemon, 0.19.x clients do not). The invent repo
-  pins `^0.19.3` — while the two repos differ, each repo's first command can kill the other
-  repo's live sessions. Keep both repos on the same version.
+  pins `^0.21.28` (0.21.36 installed, checked 2026-12-14) while Soli is on 0.22.4: Soli's
+  first command meets invent's older daemon (0.22 help: a daemon "from a release that predates
+  this check is never replaced and fails with `daemon-incompatible`" — the liveness check
+  arrived around 0.21.42, so 0.21.36 is probably affected, not yet observed; end it with
+  `yarn ad daemon stop`), and invent's 0.21.x CLI refuses Soli's newer daemon. Keep both repos on the same version (open decision in
+  `docs/product/dependency-upgrades-2026-12/dependency-upgrades-2026-12.md`).
+
+## What changed 0.21.28 -> 0.22.4 (release notes + local `help`, read 2026-12-14)
+
+Sources: https://github.com/callstackincubator/agent-device/releases (v0.21.29 … v0.22.4; the
+notes of v0.21.34/35 were not on the fetched pages), `yarn ad --help`, `yarn ad help
+open|close|gesture|plugins` on 0.22.4.
+
+Exercised on devices on 2026-12-21 (Android phone A065 / Android 16 and iPhone 17 Pro simulator /
+iOS 27.2; dependency-upgrades-2026-12 plan, "Device test attempt 2"). What held and what did not:
+
+- `open <app>` returns a snapshot; `press 'label=…'`, `press 'id=…'` (iOS testIDs), `press @ref`,
+  `press <x> <y>`, `snapshot -i`, `snapshot --raw --json` work as before on both platforms.
+- `gesture pan <x> <y> <dx> <dy> <ms>`: the Undo scrubber numbers of the skill are exact on both
+  platforms.
+- `swipe` takes four arguments (`x1 y1 x2 y2`); a trailing duration is rejected with a pointer
+  to `gesture pan`.
+- `close`: terminates Soli (both platforms). A simulator that was booted by something else
+  (the desktop app's simulator panel) stays booted.
+- Android `scroll down` pulled the notification shade down on the phone; `adb shell input swipe`
+  scrolls lists reliably.
+- Android: while the snapshot helper (`com.callstack.agentdevice.snapshothelper`) runs,
+  `adb shell uiautomator dump` is killed (exit 137); `am force-stop` the helper for an
+  independent dump, the next command restarts it.
+- Android snapshots do NOT contain the React Native content of the Expo UI bottom sheets — that
+  is the app (issue I8 of that plan), not the tool: `uiautomator dump` shows the same.
+- iOS: no `target_covered` error occurred; a switch still does not toggle through its `@ref`
+  (tap the knob), an open picker menu's items are pressable by label.
+- `perf memory sample` on iOS reports the `ps` RSS, which is dominated by the simulator runtime's
+  shared framework text (see the skill for `vmmap` footprint).
+
+- **`open --foreground` is gone (0.22.0, breaking)**: the CLI rejects the flag. `open <app>`
+  (also `open <url>`, `--relaunch`) now returns the interactive snapshot by default;
+  `--no-snapshot` skips it; a failed capture reports `initialSnapshotError` (then run
+  `snapshot`).
+- **`close` (0.21.42 + 0.22.0)**: a plain `close` closes the session app (it used to need the
+  app name), and it shuts down a simulator/emulator that THIS session's `open` booted
+  (`data.shutdown`). A simulator that was already running keeps running — so boot the
+  simulator before the first `open` (as `yarn ios` does) and plain `close` stays as harmless as
+  before. `--shutdown` forces the stop.
+- **Upgrade step**: run `yarn ad daemon stop` once after the bump so the next command starts a
+  0.22 daemon (`~/.agent-device` is shared, see above).
+- **Plugins (0.22.0)**: replay/test, Maestro, web, macOS desktop, Linux, HarmonyOS, Vega and the
+  device clouds moved to `agent-device plugins add …`. "iOS, Android and tvOS stay built in" —
+  nothing to install for Soli (we use neither `replay` nor `test`).
+- **Pinned refs** are written `@e4-s434592` instead of `@e4~s434592` (0.21.44); live input
+  refuses the old form. Soli recipes use plain `@eN` refs.
+- **iOS simulator presses (0.21.47)** no longer fall back to XCTest: a covered target fails
+  with `target_covered`, an unconfirmed hit test with `target_receiver_unconfirmed`; `press`
+  refuses non-hittable targets (0.21.38) and zero-area targets (0.21.32).
+- **`find`** clicks by default and fails with `AMBIGUOUS_MATCH` on several matches unless
+  `--first`/`--last` (0.21.47); check-only form: `find text "..." exists`.
+- **`alert get`** on a quiet Apple screen returns `status: none` instead of failing (0.21.43);
+  the tool no longer suggests accepting an unrecognized iOS alert (0.21.32).
+- **Snapshots**: labeled controls whose value differs print `[value:"…"]` (0.21.47); the
+  keyboard collapses into one line (0.21.45); a no-session `snapshot` on an iOS simulator
+  attaches to the app on screen without launching it (0.22.0).
+- **Selectors**: new `checked` key / `is checked` (0.21.40); `yarn ad help selectors` documents
+  all keys (0.21.43). Unknown options are refused with `INVALID_ARGS` (0.21.42).
+- **Gestures**: `gesture pan <x> <y> <dx> <dy> [durationMs]` is unchanged; new `--hold-ms` for
+  pan (0.21.42), `gesture path`, `gesture drag`, `gesture pinch <scale> <@ref|selector>`.
+- **New and possibly useful**: `settings locale` (0.21.45), `settings keep-awake on|off` on
+  Android (0.21.43), `lock-screen lock|unlock|status`, `audit` (a11y report: `small-target`,
+  `missing-name`, `covered-control`, 0.21.39/40), `screenshot --screen-mask black`.
+- **Android**: a session ends cleanly when its adb serial disappears (0.21.47); `--udid` with
+  an Android serial suggests `--serial` (0.21.42). The `am start` launcher intent lost its
+  default category (0.22.2).
+- Node: `engines.node >= 22.12`.
 
 ## What changed 0.19.3 -> 0.21.28 (release notes, read 2026-10-18)
 

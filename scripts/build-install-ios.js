@@ -195,7 +195,9 @@ const bootSimulator = async (udid) => {
   // Booting via simctl alone leaves the device headless — bring the UI up.
   // Best effort: Xcode 27.2 ships no Simulator.app ("Unable to find application named
   // 'Simulator'") — a headless boot is enough for the build, install and agent-device.
-  await runCommand('open', ['-a', 'Simulator'], { capture: true, silent: true }).catch(() => {})
+  await runCommand('open', ['-a', 'Simulator'], { capture: true, silent: true }).catch(
+    () => {}
+  )
   // Blocks until fully booted (-b also boots if somehow shut down again).
   await runSimctl(['bootstatus', udid, '-b'])
 }

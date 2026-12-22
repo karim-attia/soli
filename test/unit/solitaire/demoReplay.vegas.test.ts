@@ -53,7 +53,9 @@ describe('createVegasLastPassGameState', () => {
     // A further tap is the refused recycle (reducer no-op).
     expect(klondikeReducer(exhausted, { type: 'DRAW_OR_RECYCLE' })).toBe(exhausted)
     // Undo restores the stock cards (dock New Game button condition false again).
-    expect(klondikeReducer(exhausted, { type: 'UNDO' }).stock.length).toBe(state.stock.length)
+    expect(klondikeReducer(exhausted, { type: 'UNDO' }).stock.length).toBe(
+      state.stock.length
+    )
     // The foundation play is still there at the end (score change after exhaustion).
     expect(findFirstUsefulMove(exhausted)?.kind).toBe('move')
   })

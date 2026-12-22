@@ -26,9 +26,15 @@ describe('pass-limit helpers', () => {
     const vegas3 = { vegasRules: true, drawCount: 3 as const }
     expect(recyclesLeft({ ...vegas3, stockPasses: 0 })).toBe(2)
     expect(recyclesLeft({ ...vegas3, stockPasses: 2 })).toBe(0)
-    expect(recyclesLeft({ vegasRules: false, drawCount: 3, stockPasses: 40 })).toBe(Infinity)
-    expect(canRecycle({ ...vegas3, stockPasses: 1, waste: [card('hearts', 7)] })).toBe(true)
-    expect(canRecycle({ ...vegas3, stockPasses: 2, waste: [card('hearts', 7)] })).toBe(false)
+    expect(recyclesLeft({ vegasRules: false, drawCount: 3, stockPasses: 40 })).toBe(
+      Infinity
+    )
+    expect(canRecycle({ ...vegas3, stockPasses: 1, waste: [card('hearts', 7)] })).toBe(
+      true
+    )
+    expect(canRecycle({ ...vegas3, stockPasses: 2, waste: [card('hearts', 7)] })).toBe(
+      false
+    )
     expect(canRecycle({ ...vegas3, stockPasses: 0, waste: [] })).toBe(false)
   })
 })
@@ -37,7 +43,9 @@ describe('klondike reducer pass limits', () => {
   it('deals carry the flag; demo/fixture deals and the default are unlimited', () => {
     expect(createInitialState(3, true).vegasRules).toBe(true)
     expect(createInitialState(3).vegasRules).toBe(false)
-    expect(createGameStateFromExactId(createInitialState().exactId, 1).vegasRules).toBe(false)
+    expect(createGameStateFromExactId(createInitialState().exactId, 1).vegasRules).toBe(
+      false
+    )
   })
 
   it('a refused recycle is a reducer no-op: same reference, no log, no history, no moveCount', () => {
@@ -52,7 +60,11 @@ describe('klondike reducer pass limits', () => {
     expect(draw(lastPass)).toBe(lastPass)
 
     // Draw 1 Vegas: no recycle at all.
-    const draw1 = createTestState({ waste: [card('hearts', 7)], drawCount: 1, vegasRules: true })
+    const draw1 = createTestState({
+      waste: [card('hearts', 7)],
+      drawCount: 1,
+      vegasRules: true,
+    })
     expect(draw(draw1)).toBe(draw1)
   })
 
@@ -73,7 +85,11 @@ describe('klondike reducer pass limits', () => {
   })
 
   it('unlimited games recycle no matter how many passes were used', () => {
-    const state = createTestState({ waste: [card('hearts', 7)], drawCount: 1, stockPasses: 99 })
+    const state = createTestState({
+      waste: [card('hearts', 7)],
+      drawCount: 1,
+      stockPasses: 99,
+    })
     expect(draw(state).stock).toHaveLength(1)
   })
 
@@ -92,7 +108,9 @@ describe('klondike reducer pass limits', () => {
     // No pass left: the tap is refused.
     expect(draw(drawn)).toBe(drawn)
 
-    const undone = klondikeReducer(klondikeReducer(drawn, { type: 'UNDO' }), { type: 'UNDO' })
+    const undone = klondikeReducer(klondikeReducer(drawn, { type: 'UNDO' }), {
+      type: 'UNDO',
+    })
     expect(undone.stockPasses).toBe(0)
     expect(recyclesLeft(undone)).toBe(1)
     expect(draw(undone).stockPasses).toBe(1)
@@ -119,9 +137,9 @@ describe('klondike reducer pass limits', () => {
       klondikeReducer(state, { type: 'SET_AUTO_UP_ENABLED', enabled: true })
 
     // Unlimited Draw 1: the planner cycles the stock (recycles are planned).
-    expect(schedule(fixture(false)).autoQueue.some((action) => action.type === 'recycle')).toBe(
-      true
-    )
+    expect(
+      schedule(fixture(false)).autoQueue.some((action) => action.type === 'recycle')
+    ).toBe(true)
 
     // Vegas Draw 1: play the king, draw the last card, then stop with the waste stuck.
     let state = schedule(fixture(true))
@@ -176,7 +194,10 @@ describe('klondike reducer pass limits', () => {
   it('HYDRATE_STATE defaults a missing vegasRules to unlimited', () => {
     const legacy = createTestState()
     delete (legacy as Partial<GameState>).vegasRules
-    const hydrated = klondikeReducer(createTestState(), { type: 'HYDRATE_STATE', state: legacy })
+    const hydrated = klondikeReducer(createTestState(), {
+      type: 'HYDRATE_STATE',
+      state: legacy,
+    })
     expect(hydrated.vegasRules).toBe(false)
   })
 })

@@ -4,7 +4,10 @@ import {
   setPendingDealRequest,
 } from '../../../../src/features/klondike/state/pendingDealRequestStore'
 
-const request = { exactId: 'E1_8nk351v2ahh1oyr6mdo9nv3g6xi7nm5c6dfqpz6uc26r', drawCount: 3 } as const
+const request = {
+  exactId: 'E1_8nk351v2ahh1oyr6mdo9nv3g6xi7nm5c6dfqpz6uc26r',
+  drawCount: 3,
+} as const
 
 describe('onPendingDealRequest', () => {
   afterEach(() => clearPendingDealRequest())

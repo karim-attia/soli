@@ -14,9 +14,7 @@ import { formatElapsedDuration } from '../../../../src/utils/time'
 // header would read MOVES 0 / TIME 0:00 in store shots.
 describe('resolveCelebrationPreviewStats', () => {
   it('is deterministic per mode id (screenshots must be reproducible)', () => {
-    expect(resolveCelebrationPreviewStats(36)).toEqual(
-      resolveCelebrationPreviewStats(36)
-    )
+    expect(resolveCelebrationPreviewStats(36)).toEqual(resolveCelebrationPreviewStats(36))
     // Different modes must not collide, otherwise every celebration shot in the
     // pool shows the identical pair.
     expect(resolveCelebrationPreviewStats(36)).not.toEqual(

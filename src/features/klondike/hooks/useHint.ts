@@ -523,7 +523,10 @@ export const useHint = ({
         // No per-position dedupe needed: the era itself blocks any
         // re-evaluation until the player exits it, and re-warning AFTER an
         // exit-and-return is exactly the wanted re-arm behavior.
-        fireWarning(warningMode === 'unwinnable' ? 'unwinnable' : 'noUsefulMoves', evaluated)
+        fireWarning(
+          warningMode === 'unwinnable' ? 'unwinnable' : 'noUsefulMoves',
+          evaluated
+        )
       } else if (response.status === 'solved') {
         // In mode 'noUsefulMoves' a background solve only ever runs when the
         // heuristic said "stuck", so 'solved' here IS a heuristic false
@@ -606,7 +609,9 @@ export const useHint = ({
       ) {
         return
       }
-      enqueueSolve(makeSolveTask('auto', BACKGROUND_BUDGET_MS, board, handleBackgroundResult))
+      enqueueSolve(
+        makeSolveTask('auto', BACKGROUND_BUDGET_MS, board, handleBackgroundResult)
+      )
       return
     }
     const timer = setTimeout(() => {
@@ -625,7 +630,9 @@ export const useHint = ({
       if (deadEraRef.current) {
         return
       }
-      enqueueSolve(makeSolveTask('auto', BACKGROUND_BUDGET_MS, board, handleBackgroundResult))
+      enqueueSolve(
+        makeSolveTask('auto', BACKGROUND_BUDGET_MS, board, handleBackgroundResult)
+      )
     }, BACKGROUND_DEBOUNCE_MS)
     return () => clearTimeout(timer)
   }, [
@@ -662,9 +669,7 @@ export const useHint = ({
   // cleanup effects. It only ever originates from the Hint button. A live
   // warning outranks it (stronger, persistent claim — one bubble, one truth).
   const noticeText =
-    hintButtonEnabled && notice && notice.positionKey === positionKey
-      ? notice.text
-      : null
+    hintButtonEnabled && notice && notice.positionKey === positionKey ? notice.text : null
   const hintBubbleText = warningText ?? noticeText
   // One output for both hint kinds since F13: HintOverlayLayer renders the
   // stock ring for 'draw' and the source/target rings + ghost for 'move', so

@@ -18,7 +18,10 @@ describe('dealShareLink', () => {
   })
 
   it('round-trips both link forms', () => {
-    expect(parseDealShareUrl(buildDealShareUrl(exactId, 3))).toEqual({ exactId, drawCount: 3 })
+    expect(parseDealShareUrl(buildDealShareUrl(exactId, 3))).toEqual({
+      exactId,
+      drawCount: 3,
+    })
     expect(parseDealShareUrl(buildDealSchemeUrl(exactId, 1))).toEqual({
       exactId,
       drawCount: 1,
@@ -35,7 +38,9 @@ describe('dealShareLink', () => {
 
   it('tolerates the deeplink wrapper retry nonce and other query params', () => {
     expect(
-      parseDealShareUrl(`https://karimattia.ch/soli/deal/${exactId}?utm=x&draw=2#retry-123`)
+      parseDealShareUrl(
+        `https://karimattia.ch/soli/deal/${exactId}?utm=x&draw=2#retry-123`
+      )
     ).toEqual({ exactId, drawCount: 2 })
   })
 
@@ -47,12 +52,12 @@ describe('dealShareLink', () => {
   })
 
   it('drops a missing or invalid draw count', () => {
-    expect(parseDealShareUrl(`https://karimattia.ch/soli/deal/${exactId}?draw=9`)?.drawCount).toBe(
-      undefined
-    )
-    expect(parseDealShareUrl(`https://karimattia.ch/soli/deal/${exactId}?draw=abc`)?.drawCount).toBe(
-      undefined
-    )
+    expect(
+      parseDealShareUrl(`https://karimattia.ch/soli/deal/${exactId}?draw=9`)?.drawCount
+    ).toBe(undefined)
+    expect(
+      parseDealShareUrl(`https://karimattia.ch/soli/deal/${exactId}?draw=abc`)?.drawCount
+    ).toBe(undefined)
   })
 
   it('returns null for deal-shaped links with an invalid id but still recognises the shape', () => {

@@ -551,7 +551,9 @@ describe('hint press × warning interplay (F15)', () => {
     expect(hookResult.activeHint).toBeNull()
     expect(hookResult.hintBubbleText).toBe(STUCK_BUBBLE_TEXT)
     expect(hookResult.warningEmphasisNonce).toBe(1)
-    expect(announceSpy.mock.calls.filter(([text]) => text === STUCK_BUBBLE_TEXT)).toHaveLength(1)
+    expect(
+      announceSpy.mock.calls.filter(([text]) => text === STUCK_BUBBLE_TEXT)
+    ).toHaveLength(1)
 
     // Stuck-era edge: a further press re-affirms the stuck wording — never
     // "No hint found." — with zero solver work.
@@ -660,7 +662,7 @@ describe('Vegas-rules games (hints and warnings off)', () => {
     }
   )
 
-  it('a Standard game in the same position still warns (the gate is the game\'s rule, not the setting)', async () => {
+  it("a Standard game in the same position still warns (the gate is the game's rule, not the setting)", async () => {
     solverResponds('unsolvable')
     hasUsefulMove.mockReturnValue(false)
     const driver = setup({

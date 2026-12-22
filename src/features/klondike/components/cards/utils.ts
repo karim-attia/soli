@@ -241,9 +241,7 @@ export const resolveHintRects = (
       // Gliding onto the ring itself made the ghost cover the existing top card
       // (user feedback, 2026-10-18). A legal tableau target's top card is
       // always face up, so the full face-up offset applies.
-      landing = column.length
-        ? { ...target, y: target.y + metrics.stackOffset }
-        : target
+      landing = column.length ? { ...target, y: target.y + metrics.stackOffset } : target
     }
   } else {
     // Target foundation is implied by the hinted card's suit (FFI contract).

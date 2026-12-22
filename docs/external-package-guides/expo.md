@@ -1,6 +1,6 @@
 # Expo Guide
 
-Last refreshed: 2026-10-17 (Expo SDK 58 upgrade)
+Last refreshed: 2026-12-21 (SDK 58.1 patch line, expo 58.1.4)
 
 ## Scope
 
@@ -17,6 +17,61 @@ SDK 58 on 2026-10-17; use the SDK 58 section for current decisions and keep the 
 ## Detailed guidance
 
 The sections below are the definitive combined notes for this package or tool. Keep version-specific context when it affects compatibility, but update this single file instead of adding task- or feature-prefixed guides.
+
+### expo 58.1.4 top-up (2026-12-21)
+
+`npx expo install --fix` on `expo@58.1.4` (all five published 2026-12-15/16, past the 1-day age
+gate): `expo ~58.1.3 -> ~58.1.4`, `@expo/ui ~58.1.2 -> ~58.2.0`, `expo-router ~58.1.0 ->
+~58.1.1`, `react-native-worklets 0.13.0 -> 0.13.3` (native), `jest-expo ~58.0.16 -> ~58.0.17`;
+by hand again `babel-preset-expo ~58.0.30 -> ~58.0.31` (the version `expo 58.1.4` depends on;
+without it Yarn installs a second copy). Transitive: `expo-modules-core 58.2.3`, `@expo/cli
+58.1.26`, `@expo/metro-config 58.0.28`, `noxcturnal 0.2.3` (Expo's native transform runtime,
+a dependency of `@expo/metro-config`).
+
+- `expo 58.1.4` exists to move the bundled Worklets pin to 0.13.3 (#55605); Reanimated stays
+  4.7.1 (peer `react-native-worklets 0.13.x`). Worklets notes: `react-native-reanimated.md`.
+- `expo-modules-core 58.2.3` (iOS): a `Pressable` around a SwiftUI `Host` no longer fires
+  together with the tapped SwiftUI control (#55490) and fires when the tapped content handles
+  no touch (#55554); a SwiftUI control in a sheet no longer fires when a drag that starts on it
+  scrolls a parent `ScrollView` (#55367). This reaches Soli on iOS: the header hamburger
+  (`HeaderButton` around `NativeIcon`'s `Host`) and the drawer rows (pressable row around a
+  `NativeIcon`) are pressables around a SwiftUI `Host` whose content (`Image`) handles no
+  touch. Device check: hamburger opens the drawer, every drawer row navigates.
+- `babel-preset-expo 58.0.31` / `@expo/metro-config 58.0.28` parse Flow files with
+  `flow-parser` instead of `hermes-parser` (Jest and Metro); jest stays 51 suites / 606 tests.
+- Gates after the top-up: typecheck, lint, lint:strict, format:check, jest green;
+  `npx expo-doctor` 20/20; `npx expo install --check` clean.
+
+### SDK 58.1 patch line (2026-12-14)
+
+Plan: `docs/product/dependency-upgrades-2026-12/dependency-upgrades-2026-12.md`. Source of the
+version set: `npx expo install --fix` / `node_modules/expo/bundledNativeModules.json` of
+`expo@58.1.3`.
+
+- Installed: `expo ~58.1.3`, `expo-router ~58.1.0`, `@expo/ui ~58.1.2`, `react-native 0.88.2`,
+  `react-native-screens ~4.31.0`, `react-native-safe-area-context ~5.11.1`, `expo-sqlite
+  ~58.0.19`, `expo-splash-screen ~58.0.15`, `expo-constants ~58.0.16`, `expo-crypto ~58.0.9`,
+  `expo-font ~58.0.12`, `expo-linking ~58.0.17`, `expo-status-bar ~58.0.6`, `expo-system-ui
+  ~58.0.7`, `@expo/metro-runtime ~58.0.19`, `jest-expo ~58.0.16`; transitive
+  `expo-modules-core 58.2.2`, `@expo/cli 58.1.25`. `babel-preset-expo ~58.0.30` (the version
+  `expo` itself depends on — an older root pin installs a second copy) and
+  `@react-native/jest-preset ^0.88.2` (`jest-expo 58.0.16` peers on `^0.88.1`) were bumped by
+  hand; `expo install --fix` does not touch them.
+- Unchanged in 58.1's bundled list, so NOT bumped although npm has newer: `react 19.3.0`,
+  `react-native-reanimated 4.7.1`, `react-native-worklets 0.13.0`,
+  `react-native-gesture-handler ~3.3.0`, `@shopify/react-native-skia 2.14.0`,
+  `react-native-svg 15.16.0`. Reanimated 4.8.1 / Worklets 0.14.1 / Gesture Handler 3.5.1 are
+  the SDK 59 set (`npm view expo-template-default@next dependencies`).
+- `expo` now lists `./tsconfig.base` in its `exports` map. Side effect: oxlint can finally load
+  the extended tsconfig, see `oxlint.md`.
+- `npx expo-doctor`: 20/20. `npx expo install --check`: clean.
+- **SDK 59** (`expo@next` 59.0.1, first published 2026-12-09, no changelog post found on
+  expo.dev/changelog on 2026-12-14): RN 0.89.0, React 19.3.0, Reanimated 4.8.1, Worklets 0.14.1,
+  Gesture Handler ~3.5.1, Screens ~4.31.0, Safe Area Context ~5.11.1. RN 0.89 breaking items
+  that could touch Soli's native module / config: bridgeless always on under the New
+  Architecture with several `DefaultNewArchitectureEntryPoint` members removed (Android),
+  `RCTBridgeModule.h` nullability (Swift `constantsToExport`), the Community CLI plugin must be
+  a devDependency. Wait for `latest` + the upgrade guide.
 
 ### SDK 58 Upgrade Notes
 

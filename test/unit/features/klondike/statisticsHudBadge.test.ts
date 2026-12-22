@@ -57,7 +57,12 @@ describe('score badge rule', () => {
   })
 
   it('shows Standard for an unlimited game even while Vegas is selected', () => {
-    const score = { id: 'score', label: 'Score', value: '385', accessibilityLabel: 'Score, 385' }
+    const score = {
+      id: 'score',
+      label: 'Score',
+      value: '385',
+      accessibilityLabel: 'Score, 385',
+    }
     expect(build('standard', false)).toEqual([score])
     expect(build('vegas', false)).toEqual([score])
   })

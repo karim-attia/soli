@@ -1,6 +1,6 @@
 # React Native Reanimated Guide
 
-Last refreshed: 2026-10-17 (Reanimated 4.7.1 / Worklets 0.13.0, Expo SDK 58)
+Last refreshed: 2026-12-21 (Reanimated 4.7.1 / Worklets 0.13.3, Expo SDK 58)
 
 ## Scope
 
@@ -54,8 +54,17 @@ The sections below are the definitive combined notes for this package or tool. K
 
 #### Target facts
 
-- Expo SDK 58 bundles exact Reanimated `4.7.1` (2026-10-02) and exact Worklets `0.13.0`.
-  Reanimated 4.7.x requires Worklets 0.13.x; Worklets 0.13.0 peers RN `0.86 - 0.88`.
+- Expo SDK 58 bundles exact Reanimated `4.7.1` (2026-10-02) and exact Worklets `0.13.0`
+  (`expo 58.1.4`, 2026-12-16: Worklets `0.13.3`, installed in Soli since 2026-12-21).
+  Reanimated 4.7.x requires Worklets 0.13.x; Worklets 0.13.x peers RN `0.86 - 0.88`.
+- Worklets 0.13.3 (2026-12-15,
+  https://github.com/software-mansion/react-native-reanimated/releases/tag/worklets-0.13.3)
+  is a batch of about 50 cherry-picks onto the 0.13 line, no API change. Native ones that
+  touch what Soli runs: runtimes are identified by a `RuntimeIdentity` instead of their
+  address, the UI scheduler keeps job order and no longer drains queued UI jobs from
+  UI-thread callers, and the Android frame queue runs only while the host is resumed or a
+  headless JS task is active. The rest is Bundle Mode, the Oxc plugin and CI, none of which
+  Soli uses. Native code changed, so `android/` and iOS pods need a rebuild.
 - `babel-preset-expo` still wires the Worklets Babel plugin automatically.
 - Soli is back on the Expo-managed pair. The `react-native-worklets` entry in
   `expo.install.exclude` and the exact `0.10.1` pin were removed on 2026-10-17 (see the

@@ -78,7 +78,7 @@ export default function SettingsScreen() {
     // handles the home-indicator inset inside its own scroll content (content scrolls
     // edge-to-edge under it), so an outer inset would double up and cut the scroll area
     // short. On Android the Compose LazyColumn behind FieldGroup has hardcoded 16dp
-    // contentPadding and no window-inset support (re-checked on @expo/ui 58.0.20:
+    // contentPadding and no window-inset support (re-checked on @expo/ui 58.2.0:
     // still true — `FieldGroup.android.tsx` contentPadding 16, only `imePadding`
     // modifier), so the inset must stay outside the scroll view.
     <SafeAreaView edges={Platform.OS === 'ios' ? [] : ['bottom']} style={{ flex: 1 }}>

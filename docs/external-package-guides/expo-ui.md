@@ -1,6 +1,6 @@
 # Expo UI Guide
 
-Last refreshed: 2026-10-17 (Expo UI 58)
+Last refreshed: 2026-12-21 (Expo UI 58.2.0)
 
 ## Scope
 
@@ -38,6 +38,59 @@ Where Expo UI is used after the 2026-10-18 Tamagui removal (audit in
 ## Detailed guidance
 
 The sections below are the definitive combined notes for this package or tool. Keep version-specific context when it affects compatibility, but update this single file instead of adding task- or feature-prefixed guides.
+
+### Expo UI 58.1.2 -> 58.2.0 (2026-12-21)
+
+Source: `node_modules/@expo/ui/CHANGELOG.md` (58.2.0). A minor because of two additions Soli
+does not use (iOS `scrollTargetBehavior` `limitBehavior`, Android `TooltipBox.RichTooltip`
+`caretShape`). Nothing removed or renamed; `yarn typecheck` passes unchanged.
+
+- New, unused: `BackHandler` in `@expo/ui/jetpack-compose` (system Back inside a
+  `ModalBottomSheet` or other Compose content, #55620) — only interesting if a sheet ever
+  needs its own Back handling; `AppSheet` dismisses on Back as it is.
+- Android Compose `Image`: photos are decoded to the view size and concurrent loads of the same
+  image share one decode (#55410, #55514). Soli's `NativeIcon` glyphs are vector drawables,
+  not photos.
+- Re-checked on 58.2.0: Android `FieldGroup` still hardcodes `contentPadding` 16
+  (`FieldGroup.android.tsx`), the universal `Picker` still has no `modifiers` prop, and
+  `BottomSheet` without `snapPoints` still skips the partially expanded detent
+  (`shouldSkipPartiallyExpanded`).
+
+### Expo UI 58.0.20 -> 58.1.2 (2026-12-14)
+
+Source: `node_modules/@expo/ui/CHANGELOG.md` (58.0.21 … 58.1.2) and the installed sources. No
+API Soli uses was removed or renamed; `yarn typecheck` passes unchanged. Behaviour changes that
+reach Soli's screens (device check listed in the dependency-upgrades-2026-12 plan):
+
+- **Android `BottomSheet` without `snapPoints` opens at content height (58.1.0, #54486)** —
+  `index.android.tsx` `shouldSkipPartiallyExpanded()` returns true when no snap points are
+  given. `components/AppSheet.tsx` passes none, so the History preview sheet and the dev Demo
+  sheet no longer open at the partially expanded detent. Related sheet fixes: Android modal
+  closing when the snap point count changes (58.0.30), sheets not opening inside a `FlatList`
+  (58.0.24), iOS text wrapping in a sheet without snap points (58.0.29).
+- **Android `Picker` menu marks the selected option** with a check icon and a highlighted
+  container (58.0.30, #54068) — visible in the Draw / Scoring / Warnings pickers.
+- **Universal `Picker` has `accessibilityLabel`** (58.0.28, #53122; Android applies it through
+  `semantics`). Not used yet — it would give the label-less Android spinners a TalkBack name and
+  a testing handle. Still no `modifiers` prop on the universal `Picker`.
+- **iOS universal `Row`/`Column`**: default `spacing` is now `0` as on Android (58.0.23) — every
+  Soli `Row`/`Column` passes `spacing` explicitly, so nothing moves; a `Spacer` keeps its
+  minimum length in a `Row`, and a `Column` inside a `Row` no longer sticks to its ideal width
+  (58.0.27) — this is the DescribedSwitchRow / PickerPreference layout.
+- **Android `Icon` vector drawables** referenced by resource name are inflated by Compose
+  (58.0.30, #52899; fixes shifted/clipped drawables with `<group>` transforms) — the drawer and
+  header glyphs go through this path.
+- **Android taps**: an Expo UI control inside a `Pressable` no longer loses taps to it, and
+  plain RN content in `RNHostView` reaches a parent Compose `clickable` (58.0.24). Worth a
+  retry of Expo UI `Button` inside the sheets some day (see "NOT Expo UI, on purpose" above).
+- iOS: fixed-size `Host` content placed too high under a safe-area inset (58.0.27), hosted RN
+  content blank/stale after a `key` remount (58.0.22), `RNHostView` follows animated SwiftUI
+  resizes (58.0.28).
+- New, unused: `Host` `fitContents` (58.1.2), Compose `Host` `contrastLevel` (58.1.0) and
+  `colorOverrides` (58.0.22) — the latter two could pin the header button's Material You tint
+  if the per-wallpaper colour ever becomes a problem.
+- Re-checked on 58.1.2: Android `FieldGroup` still hardcodes `contentPadding` 16 with no
+  window-inset support (`app/(tabs)/settings.tsx` comment).
 
 ### SDK 58 Expo UI Notes
 

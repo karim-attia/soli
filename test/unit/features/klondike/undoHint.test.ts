@@ -61,9 +61,7 @@ describe('recordUndoTap', () => {
 
     // ...the next one (51) does.
     const aboveThreshold = recordUndoTap(atThreshold.tracker)
-    expect(aboveThreshold.tracker.lifetimeUndoTaps).toBe(
-      UNDO_HINT_LIFETIME_THRESHOLD + 1
-    )
+    expect(aboveThreshold.tracker.lifetimeUndoTaps).toBe(UNDO_HINT_LIFETIME_THRESHOLD + 1)
     expect(aboveThreshold.showHint).toBe(true)
   })
 

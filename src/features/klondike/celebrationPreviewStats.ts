@@ -54,7 +54,8 @@ export const resolveCelebrationPreviewStats = (
   const seed = Number.isFinite(modeId) ? Math.abs(Math.trunc(modeId)) : 0
   const moveCount =
     sanitizeOverride(request.moves) ??
-    CELEBRATION_PREVIEW_MOVES_MIN + ((seed * MOVES_STRIDE) % CELEBRATION_PREVIEW_MOVES_SPAN)
+    CELEBRATION_PREVIEW_MOVES_MIN +
+      ((seed * MOVES_STRIDE) % CELEBRATION_PREVIEW_MOVES_SPAN)
   const seconds =
     sanitizeOverride(request.timeSeconds) ??
     CELEBRATION_PREVIEW_SECONDS_MIN +

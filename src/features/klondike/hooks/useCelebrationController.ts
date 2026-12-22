@@ -653,11 +653,7 @@ export const useCelebrationController = ({
       const cards: CelebrationCardConfig[] = []
       // Foundation slot layouts are measured on the slot VIEWS (present even when
       // piles are empty), so preview base positions work mid-game too.
-      for (
-        let suitIndex = 0;
-        suitIndex < FOUNDATION_SUIT_ORDER.length;
-        suitIndex += 1
-      ) {
+      for (let suitIndex = 0; suitIndex < FOUNDATION_SUIT_ORDER.length; suitIndex += 1) {
         const suit = FOUNDATION_SUIT_ORDER[suitIndex]
         const base = computeCelebrationCardBase(suit)
         if (!base) {

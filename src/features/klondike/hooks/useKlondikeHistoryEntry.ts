@@ -330,7 +330,9 @@ export const useKlondikeHistoryEntry = ({
             drawCount: currentState.drawCount,
             startedAt: new Date().toISOString(), // Best approximation when no tracked entry
             // Task 10-7: Prefer the game start snapshot for history preview (sheet shows start state).
-            preview: createHistoryPreviewFromState(currentState.history[0] ?? currentState),
+            preview: createHistoryPreviewFromState(
+              currentState.history[0] ?? currentState
+            ),
             displayName,
             ...resultFields,
           })

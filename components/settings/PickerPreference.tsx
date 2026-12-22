@@ -23,7 +23,7 @@ type PickerPreferenceProps<Value extends string> = {
 // to the widest selection ("No more useful moves") and a weighted label
 // column got squeezed into a mid-word wrap ("Warning\ns"). Expo UI offers no
 // modifiers prop on Picker to weight it instead (re-checked on @expo/ui
-// 58.0.20: still true), so Android stacks the label ABOVE the picker; iOS keeps
+// 58.2.0: still true), so Android stacks the label ABOVE the picker; iOS keeps
 // the native label-left/value-right Form idiom (SwiftUI compresses gracefully).
 export const PickerPreference = <Value extends string>({
   label,

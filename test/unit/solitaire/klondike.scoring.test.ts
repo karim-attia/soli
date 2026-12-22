@@ -17,7 +17,9 @@ import { card, createTestState, foundationPileThrough, tableauWith } from './hel
 const move = (
   state: GameState,
   selection: GameState['selected'] & object,
-  target: { type: 'tableau'; columnIndex: number } | { type: 'foundation'; suit: 'hearts' | 'diamonds' | 'clubs' | 'spades' }
+  target:
+    | { type: 'tableau'; columnIndex: number }
+    | { type: 'foundation'; suit: 'hearts' | 'diamonds' | 'clubs' | 'spades' }
 ) => klondikeReducer(state, { type: 'APPLY_MOVE', selection, target })
 
 const foundationCardCount = (state: GameState): number =>
@@ -65,20 +67,31 @@ describe('klondike reducer scoring', () => {
       tableau: tableauWith([card('hearts', 7)], [card('spades', 8)]),
     })
     expect(
-      move(noFlip, { source: 'tableau', columnIndex: 0, cardIndex: 0 }, {
-        type: 'tableau',
-        columnIndex: 1,
-      }).score
+      move(
+        noFlip,
+        { source: 'tableau', columnIndex: 0, cardIndex: 0 },
+        {
+          type: 'tableau',
+          columnIndex: 1,
+        }
+      ).score
     ).toEqual({ standard: 0, vegas: -52 })
 
     const flip = createTestState({
-      tableau: tableauWith([card('spades', 13, false), card('hearts', 7)], [card('spades', 8)]),
+      tableau: tableauWith(
+        [card('spades', 13, false), card('hearts', 7)],
+        [card('spades', 8)]
+      ),
     })
     expect(
-      move(flip, { source: 'tableau', columnIndex: 0, cardIndex: 1 }, {
-        type: 'tableau',
-        columnIndex: 1,
-      }).score
+      move(
+        flip,
+        { source: 'tableau', columnIndex: 0, cardIndex: 1 },
+        {
+          type: 'tableau',
+          columnIndex: 1,
+        }
+      ).score
     ).toEqual({ standard: 5, vegas: -52 })
   })
 
@@ -100,7 +113,11 @@ describe('klondike reducer scoring', () => {
       tableau: tableauWith([card('spades', 2)]),
       score: { standard: 20, vegas: -47 },
     })
-    const next = move(state, { source: 'foundation', suit: 'hearts' }, { type: 'tableau', columnIndex: 0 })
+    const next = move(
+      state,
+      { source: 'foundation', suit: 'hearts' },
+      { type: 'tableau', columnIndex: 0 }
+    )
     expect(next.score).toEqual({ standard: 5, vegas: -52 })
 
     const clamped = move(
@@ -113,7 +130,9 @@ describe('klondike reducer scoring', () => {
 
   it('drawing from the stock is free', () => {
     const state = createTestState({ stock: [card('hearts', 7, false)], drawCount: 1 })
-    expect(klondikeReducer(state, { type: 'DRAW_OR_RECYCLE' }).score).toEqual(INITIAL_SCORE)
+    expect(klondikeReducer(state, { type: 'DRAW_OR_RECYCLE' }).score).toEqual(
+      INITIAL_SCORE
+    )
   })
 
   it('Draw 1: every recycle costs −100 and counts a stock pass', () => {
@@ -153,7 +172,11 @@ describe('klondike reducer scoring', () => {
 
   it('undo restores the previous score (unlike moveCount, which keeps counting)', () => {
     const state = createTestState({ waste: [card('hearts', 1)] })
-    const scored = move(state, { source: 'waste' }, { type: 'foundation', suit: 'hearts' })
+    const scored = move(
+      state,
+      { source: 'waste' },
+      { type: 'foundation', suit: 'hearts' }
+    )
     expect(scored.score).toEqual({ standard: 10, vegas: -47 })
 
     const undone = klondikeReducer(scored, { type: 'UNDO' })
@@ -191,7 +214,10 @@ describe('klondike reducer scoring', () => {
       autoUpEnabled: false,
     })
     // Enabling Auto Up finalizes the state, which schedules the queue.
-    const scheduled = klondikeReducer(state, { type: 'SET_AUTO_UP_ENABLED', enabled: true })
+    const scheduled = klondikeReducer(state, {
+      type: 'SET_AUTO_UP_ENABLED',
+      enabled: true,
+    })
     expect(scheduled.autoQueue.length).toBeGreaterThan(0)
     const advanced = klondikeReducer(scheduled, { type: 'ADVANCE_AUTO_QUEUE' })
     expect(advanced.foundations.hearts).toHaveLength(13)
@@ -203,7 +229,10 @@ describe('klondike reducer scoring', () => {
     const nearWin = createNearWinGameState()
     expect(nearWin.score.vegas).toBe(5 * foundationCardCount(nearWin) - 52)
 
-    const won = applyDemoReplayMoveForValidation(nearWin, entry.moves[entry.moves.length - 1]!)
+    const won = applyDemoReplayMoveForValidation(
+      nearWin,
+      entry.moves[entry.moves.length - 1]!
+    )
     expect(won.hasWon).toBe(true)
     expect(won.score.vegas).toBe(208)
     // Untimed Standard caps at 740 (every card via the waste + flips).

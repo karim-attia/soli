@@ -32,9 +32,8 @@ export const recyclesAllowed = ({ vegasRules, drawCount }: PassRuleInput): numbe
   vegasRules ? drawCount - 1 : Infinity
 
 // Infinity on unlimited games; callers that show a count check Number.isFinite.
-export const recyclesLeft = (
-  game: PassRuleInput & { stockPasses: number }
-): number => Math.max(0, recyclesAllowed(game) - game.stockPasses)
+export const recyclesLeft = (game: PassRuleInput & { stockPasses: number }): number =>
+  Math.max(0, recyclesAllowed(game) - game.stockPasses)
 
 export const canRecycle = (
   game: PassRuleInput & { stockPasses: number; waste: readonly unknown[] }
@@ -72,7 +71,11 @@ type MoveScoreInput = {
   flipped: boolean
 }
 
-export const scoreMove = ({ source, targetType, flipped }: MoveScoreInput): ScoreTally => {
+export const scoreMove = ({
+  source,
+  targetType,
+  flipped,
+}: MoveScoreInput): ScoreTally => {
   let standard = flipped ? STANDARD_FLIP : 0
   let vegas = 0
   if (targetType === 'foundation') {

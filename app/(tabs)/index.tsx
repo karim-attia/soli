@@ -151,7 +151,11 @@ const DemoChoiceSheet = ({
           Cancel was dead weight (demo-sheet-undo-probes-info-hud scope 1).
           AppButton (36 px, the old Tamagui size="$3") + tight gaps: the Android
           sheet detent clipped a sixth option with default-size buttons (device
-          smoke 2026-07-06). */}
+          smoke 2026-07-06). Since @expo/ui 58.1.0 the Android sheet opens at
+          content height, so that clipping is gone (device test 2026-12-21).
+          Still open on Android: the content is wider than the screen, only
+          the middle button of each row is visible (dependency-upgrades-2026-12
+          I12) — use the deep links (`yarn scrubtest`, `?reset=undoHint`, …). */}
       <View style={styles.sheet}>
         {/* No dismiss hint on purpose: internal dev-only sheet, swipe/scrim
             dismissal is the platform convention (user feedback 2026-07-06). */}
@@ -162,7 +166,9 @@ const DemoChoiceSheet = ({
         {/* Dense one-row-per-section layout on purpose: the first cut (separate
             "Old demo game" + "Random" + "Reset undo hint" rows) pushed the whole
             Testing section below the default Android detent fold (device smoke
-            2026-07-09) — budget ~4 rows + 4 headers for this sheet. */}
+            2026-07-09) — budget ~4 rows + 4 headers for this sheet. (The fold
+            is gone since @expo/ui 58.1.0, device test 2026-12-21; the dense
+            layout was left as it is.) */}
         <SheetSectionHeader>Demo games</SheetSectionHeader>
         <View style={styles.row}>
           <AppButton

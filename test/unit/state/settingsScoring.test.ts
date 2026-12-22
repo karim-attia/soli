@@ -30,7 +30,11 @@ describe('scoring setting defaults and merge', () => {
     expect(DEFAULT_SETTINGS.statistics.vegasTotal).toBe(false)
     expect(DEFAULT_SETTINGS.statistics.vegasTotalOffset).toBe(0)
     const merged = mergeSettings(DEFAULT_SETTINGS, {
-      statistics: { ...DEFAULT_SETTINGS.statistics, vegasTotal: true, vegasTotalOffset: -121 },
+      statistics: {
+        ...DEFAULT_SETTINGS.statistics,
+        vegasTotal: true,
+        vegasTotalOffset: -121,
+      },
     })
     expect(merged.statistics.vegasTotal).toBe(true)
     expect(merged.statistics.vegasTotalOffset).toBe(-121)

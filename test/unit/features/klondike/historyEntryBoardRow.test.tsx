@@ -93,7 +93,11 @@ const Harness = ({ state, entryIdRef, latest }: HarnessProps) => {
   return null
 }
 
-const historyValue = (entries: HistoryEntry[], hydrated: boolean, mocks: Record<string, jest.Mock>) => ({
+const historyValue = (
+  entries: HistoryEntry[],
+  hydrated: boolean,
+  mocks: Record<string, jest.Mock>
+) => ({
   entries,
   hydrated,
   recordResult: mocks.recordResult,
@@ -109,7 +113,9 @@ describe('useKlondikeHistoryEntry · boardEntryId follows the result write (G8)'
       getActiveEntry: jest.fn(async () => null),
     }
     const entryIdRef: MutableRefObject<string | null> = { current: ROW_ID }
-    const latest: MutableRefObject<UseKlondikeHistoryEntryResult | null> = { current: null }
+    const latest: MutableRefObject<UseKlondikeHistoryEntryResult | null> = {
+      current: null,
+    }
     const inProgress = vegasState()
 
     // 1. Relaunch: persistence restored the row link, history is still loading.
@@ -170,11 +176,15 @@ describe('useKlondikeHistoryEntry · boardEntryId follows the result write (G8)'
       getActiveEntry: jest.fn(async () => null),
     }
     const entryIdRef: MutableRefObject<string | null> = { current: null }
-    const latest: MutableRefObject<UseKlondikeHistoryEntryResult | null> = { current: null }
+    const latest: MutableRefObject<UseKlondikeHistoryEntryResult | null> = {
+      current: null,
+    }
     useHistory.mockReturnValue(historyValue([activeRow], true, mocks))
 
     act(() => {
-      TestRenderer.create(<Harness state={state} entryIdRef={entryIdRef} latest={latest} />)
+      TestRenderer.create(
+        <Harness state={state} entryIdRef={entryIdRef} latest={latest} />
+      )
     })
     // The hydration effect links the matching active row.
     expect(latest.current?.boardEntryId).toBe(ROW_ID)

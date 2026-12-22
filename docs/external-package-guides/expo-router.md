@@ -1,6 +1,6 @@
 # Expo Router Guide
 
-Last refreshed: 2026-10-17 (Expo Router 58)
+Last refreshed: 2026-12-21 (Expo Router 58.1.1)
 
 ## Scope
 
@@ -17,6 +17,41 @@ documents them.
 ## Detailed guidance
 
 The sections below are the definitive combined notes for this package or tool. Keep version-specific context when it affects compatibility, but update this single file instead of adding task- or feature-prefixed guides.
+
+### Expo Router 58.1.0 -> 58.1.1 (2026-12-21)
+
+Dependency-only release (`expo-server 58.1.2`, #55371); no router change.
+
+### Expo Router 58.0.23 -> 58.1.0 (2026-12-14)
+
+Source: https://github.com/expo/expo/blob/sdk-58/packages/expo-router/CHANGELOG.md (58.0.24 …
+58.1.0; the package ships no changelog file). No import Soli uses changed (`Stack`, `Drawer`,
+`useNavigation`, `useRouter`, `HeaderButton`, `DrawerActions`, `useFocusEffect`,
+`ThemeProvider`, `ErrorBoundary`); `yarn typecheck` passes unchanged. The one minor change in
+58.1.0 concerns `Protected` guards (#54555), which Soli does not use. Entries that can reach
+Soli:
+
+- **Anchor default (58.0.26, #51992, breaking)**: a layout without `unstable_settings.anchor`
+  no longer uses the route named like its group as the anchor. Soli's root layout sets
+  `anchor: '(tabs)'` explicitly and the `(tabs)` drawer has no route called `tabs` — no effect.
+  Do NOT add `unstable_settings.anchor` to the drawer layout: 58.0.26 (#52005) warns in
+  development when a drawer/tabs layout sets it while `backBehavior` is not `initialRoute`.
+- **Drawer/tab `history` after a deep link (58.0.26, #52049)** now lists the route Back goes
+  to. Check on Android: cold `soli:///settings`, then system Back.
+- **URL fragments are preserved in custom-scheme deep links (58.0.35, #54880)**. Every
+  `yarn deeplink` URL carries a `#retry-<nonce>` fragment. Soli's own parsers already accept
+  fragments (`DEAL_SHARE_LINK_PATTERN` in `src/solitaire/dealShareLink.ts`; `new URL()` +
+  `searchParams` in `useDemoGameLauncher`), and no screen reads `useLocalSearchParams`, so
+  the route should merely carry an extra hash param — confirm with the deep-link device checks.
+- **Android Activity relaunch** keeps the module-level `router` and imperative navigation
+  working (58.0.33 #53447, 58.0.34 #54636) — Soli remounts its tree on a language change and
+  calls `router.navigate('/')` from the History sheet.
+- **Same-params navigation no longer re-renders the screen** (58.0.32, #51984).
+- `redirectSystemPath` is skipped when a config redirect resolves to an external destination
+  (58.0.35, #54867) — Soli has no config redirects.
+- React Native 0.88.1 (58.0.28) and `react-native-screens` 4.30.1 (58.0.29) baselines; peer
+  range is now `react-native-screens ^4.30.1 || ^5.0.0-beta.2`.
+- Deprecated in 58.1.0: `removeRoutes` / `REMOVE_ROUTES` (use `Protected`) — unused.
 
 ### SDK 58 Router Notes (reworked navigation core)
 

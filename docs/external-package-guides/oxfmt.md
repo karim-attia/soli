@@ -1,6 +1,6 @@
 # oxfmt Guide
 
-Last refreshed: 2026-07-03
+Last refreshed: 2026-12-14
 
 ## Scope
 
@@ -18,6 +18,16 @@ Use this guide as the current source-backed reference for Soli work involving th
 
 - 2026-06-15 (Europe/Zurich)
 - Refresh checked 2026-07-03 (Europe/Zurich)
+- Refreshed 2026-12-14: `oxfmt@0.82.0` pinned (from 0.54.0; 0.83.0 was published the same day
+  and blocked by Yarn's `npmMinimalAgeGate: 1d`). Source:
+  https://github.com/oxc-project/oxc/blob/main/apps/oxfmt/CHANGELOG.md (0.55.0-0.83.0). The
+  breaking entries in that range move CSS/SCSS/Less (0.57), YAML (0.62), Markdown (0.72), TOML
+  (0.73), HTML (0.76), Vue (0.77) and Angular (0.81) to native formatters — none of which Soli's
+  `format` globs touch (`js,jsx,ts,tsx,json` + `package.json`). JS/TS output for Soli is
+  unchanged: 0.54.0 and 0.82.0 flag the identical 23 files on HEAD 6866bcd0 (drift from commits
+  made without running `yarn format`, not formatter churn). Config behaviour to know: config
+  `ignorePatterns` that cannot match anything inside the config directory are an error since
+  0.59; `.gitignore` applies to walked directories but not to explicitly named files (0.64).
 
 ## Primary sources
 

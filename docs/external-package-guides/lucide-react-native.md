@@ -1,6 +1,6 @@
 # lucide-react-native Guide
 
-Last refreshed: 2026-10-18
+Last refreshed: 2026-12-14
 
 ## Scope
 
@@ -20,7 +20,7 @@ inside `GestureDetector`/pressable pills. Drawer/header glyphs use Expo UI `Icon
 
 ## Source-backed notes
 
-- Retrieved: 2026-10-18
+- Retrieved: 2026-10-18; 1.91.0 bump checked 2026-12-14 (tarball diff, see Key facts)
 - Sources:
   - Package overview: https://lucide.dev/guide/packages/lucide-react-native
   - Getting started (install, props): https://lucide.dev/guide/react-native/getting-started
@@ -30,9 +30,20 @@ inside `GestureDetector`/pressable pills. Drawer/header glyphs use Expo UI `Icon
 
 ## Key facts
 
-- Version pinned: `1.50.0` (published 2026-10-02). Lucide releases almost daily; Soli pins an
-  exact version and only bumps deliberately. The repo's Yarn `npmMinimalAgeGate: 1d` would
-  also refuse a same-day release; the plan asked for a release at least two weeks old.
+- Version pinned: `1.91.0` (published 2026-12-12; bumped 2026-12-14 from `1.50.0` of
+  2026-10-02). Lucide releases almost daily; Soli pins an exact version and only bumps
+  deliberately. The repo's Yarn `npmMinimalAgeGate: 1d` would also refuse a same-day release.
+- **Bump check recipe (used for 1.50.0 -> 1.91.0)**: lucide occasionally redraws a glyph under
+  the same name, so diff the icon data of the five imports before accepting a bump:
+  `npm pack lucide-react-native@<old>` into a scratch dir, then `diff` each
+  `dist/esm/icons/{ban,refresh-ccw,lightbulb,shuffle,undo-2}.mjs` against `node_modules`, plus
+  `dist/esm/Icon.mjs` and `dist/esm/shared/`. Result for 1.91.0: `Ban`, `RefreshCcw`,
+  `Lightbulb`, `Shuffle` byte-identical path data; `Undo2` only re-serialized (the repeated arc
+  command letter is dropped — `…5.5 5.5a5.5 5.5…` became `…5.5 5.5 5.5 5.5…`, which SVG parses
+  as the same implicit `a` command; identical geometry). Runtime: `Icon.mjs` no longer spreads
+  unknown rest props onto the child shapes (only `fill`/`stroke`/`strokeWidth`/linecap/linejoin
+  reach them) and `absoluteStrokeWidth` ignores a non-finite result — Soli passes only `size`
+  and `color`, so nothing changes.
 - License: ISC.
 - Peers (all already in Soli): `react`, `react-native`, `react-native-svg` `^12 || ^13 || ^14 || ^15`
   (Soli has `15.16.0`), `@types/react`.

@@ -178,9 +178,7 @@ describe('resolveWarningLinkUpdate', () => {
     expect(apply('noUsefulMoves', { alias: 'unwinnable', enabled: true })).toBe(
       'unwinnable'
     )
-    expect(apply('unwinnable', { alias: 'unwinnable', enabled: true })).toBe(
-      'unwinnable'
-    )
+    expect(apply('unwinnable', { alias: 'unwinnable', enabled: true })).toBe('unwinnable')
   })
 
   it('unwinnableWarning:off steps back down to the classic default', () => {

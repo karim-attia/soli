@@ -457,7 +457,13 @@ const buildWinPath = () => {
   let total = 0
   let penX: number | null = null
   let penY = 0
-  const pushSegment = (ax: number, ay: number, bx: number, by: number, isDraw: number) => {
+  const pushSegment = (
+    ax: number,
+    ay: number,
+    bx: number,
+    by: number,
+    isDraw: number
+  ) => {
     const weighted = Math.max(1e-6, Math.hypot(bx - ax, 2 * (by - ay)))
     x0.push(ax)
     y0.push(ay)
@@ -565,9 +571,7 @@ const WIN_SPEED = 1.65 / WIN_PATH.total
 // other modes) does not matter here.
 export const getImprintLaunchOrder = (assignment: CelebrationAssignment): number => {
   'worklet'
-  return (
-    (FOUNDATION_STACK_MAX - 1 - assignment.stackIndex) * 4 + assignment.suitIndex
-  )
+  return (FOUNDATION_STACK_MAX - 1 - assignment.stackIndex) * 4 + assignment.suitIndex
 }
 
 // Independent event streams per card: Pinball stamps x-wall and y-wall impacts
@@ -589,8 +593,7 @@ export const getImprintStampCount = (
     case 33: {
       // Per-launch flight windows, cumulative across the seamless-repeat passes
       // (moved from the overlay; see case 33 + IMPRINT_LAUNCH_INTERVAL_RAW).
-      const launchStart =
-        getImprintLaunchOrder(assignment) * IMPRINT_LAUNCH_INTERVAL_RAW
+      const launchStart = getImprintLaunchOrder(assignment) * IMPRINT_LAUNCH_INTERVAL_RAW
       const rel = rawProgress - launchStart
       if (rel < 0) {
         return 0
@@ -641,8 +644,7 @@ export const getImprintStampRaw = (
   'worklet'
   switch (modeId) {
     case 33: {
-      const launchStart =
-        getImprintLaunchOrder(assignment) * IMPRINT_LAUNCH_INTERVAL_RAW
+      const launchStart = getImprintLaunchOrder(assignment) * IMPRINT_LAUNCH_INTERVAL_RAW
       const cycle = Math.max(totalCards, 1) * IMPRINT_LAUNCH_INTERVAL_RAW
       const samplePass = Math.floor(n / IMPRINT_SAMPLES_PER_CARD)
       const sampleIndex = n - samplePass * IMPRINT_SAMPLES_PER_CARD
@@ -882,8 +884,7 @@ export function computeCelebrationFrame({
       const ring = Math.min(3, Math.floor(normalizedIndex * 4))
       const posInRing = normalizedIndex * 4 - ring
       const ringDirection = ring % 2 === 0 ? 1 : -1
-      const radius =
-        boardRadius * (0.13 + 0.1 * ring + 0.03 * Math.sin(theta * 3 + seed))
+      const radius = boardRadius * (0.13 + 0.1 * ring + 0.03 * Math.sin(theta * 3 + seed))
       const angle = ringDirection * theta * (0.8 + ring * 0.3) + posInRing * TAU
       pathX = centerX + Math.cos(angle) * radius
       pathY = centerY + Math.sin(angle) * radius
@@ -1007,7 +1008,8 @@ export function computeCelebrationFrame({
     // the arms (kept tight — the funnel clusters cards, see the metadata comment).
     case 22: {
       const angle = theta * 1.35 + normalizedIndex * TAU
-      const radius = boardRadius * (0.225 - 0.175 * Math.cos(theta * 0.35 + normalizedIndex * 2))
+      const radius =
+        boardRadius * (0.225 - 0.175 * Math.cos(theta * 0.35 + normalizedIndex * 2))
       pathX = centerX + Math.cos(angle) * radius
       pathY = centerY + Math.sin(angle) * radius
       rotation = (angle * 180) / Math.PI
@@ -1054,7 +1056,9 @@ export function computeCelebrationFrame({
       const dist = Math.sqrt(dx * dx + dy * dy)
       const waveRadius = boardRadius * 0.4 * (1 - Math.cos(theta * 0.8))
       const sigma = boardRadius * 0.08
-      const bump = Math.exp(-((dist - waveRadius) * (dist - waveRadius)) / (2 * sigma * sigma))
+      const bump = Math.exp(
+        -((dist - waveRadius) * (dist - waveRadius)) / (2 * sigma * sigma)
+      )
       // dist > 0 always: col offset is never 0 (col - 3.5) so no division-by-zero.
       pathX = gridX + (dx / dist) * bump * metrics.width * 0.9
       pathY = gridY + (dy / dist) * bump * metrics.height * 0.9
@@ -1194,15 +1198,22 @@ export function computeCelebrationFrame({
       const floorY = visibleFloorY - cardH
       const drop = Math.max(0, 1 - tSince / 0.22)
       // Bounce height decays and regrows via a slow smooth envelope (Big Bounce pattern).
-      const envelope = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(TAU * tSince * 0.18 + seed * TAU))
+      const envelope =
+        0.3 + 0.7 * (0.5 + 0.5 * Math.sin(TAU * tSince * 0.18 + seed * TAU))
       const bounceHeight = boardHeight * (0.22 + 0.18 * seed) * envelope
       const u0 = tSince * (4.8 + 2.1 * seed)
       const u = u0 - Math.floor(u0)
       const spanX = boardWidth + cardW * 8
-      const x0 = assignment.baseX + cardW * 4 + boardWidth * (0.75 + 0.58 * seed) * direction * tSince
+      const x0 =
+        assignment.baseX +
+        cardW * 4 +
+        boardWidth * (0.75 + 0.58 * seed) * direction * tSince
       const ux = x0 / spanX - Math.floor(x0 / spanX)
       pathX = ux * spanX - cardW * 4
-      pathY = floorY - 4 * bounceHeight * u * (1 - u) - (floorY - assignment.baseY) * drop * drop
+      pathY =
+        floorY -
+        4 * bounceHeight * u * (1 - u) -
+        (floorY - assignment.baseY) * drop * drop
       // No rotation/scale games: the avalanche slides and bounces upright.
       break
     }
@@ -1321,8 +1332,7 @@ export function computeCelebrationFrame({
       // mirrors its first.
       const launchDirection = (launchOrder + pass) % 2 === 0 ? 1 : -1
       pathX =
-        assignment.baseX +
-        boardWidth * (8.6 + 4.6 * seedDrift) * launchDirection * tSince
+        assignment.baseX + boardWidth * (8.6 + 4.6 * seedDrift) * launchDirection * tSince
       pathY = y
       // Upright like the Windows original: no rotation/scale games.
       break
@@ -1576,10 +1586,8 @@ export function computeCelebrationFrame({
       // re-stand follows, then both again right→left with negative angle. Last
       // event ends at 0.95 — the [0.95, 1) plateau covers the wrap.
       const rise = (start: number) => smooth01((tw - start) / 0.05)
-      const toppleRight =
-        rise(0.1 + 0.01 * col) - rise(0.34 + 0.01 * col)
-      const toppleLeft =
-        rise(0.56 + 0.01 * (12 - col)) - rise(0.78 + 0.01 * (12 - col))
+      const toppleRight = rise(0.1 + 0.01 * col) - rise(0.34 + 0.01 * col)
+      const toppleLeft = rise(0.56 + 0.01 * (12 - col)) - rise(0.78 + 0.01 * (12 - col))
       const phiDeg = 90 * toppleRight - 90 * toppleLeft
       const phi = (phiDeg * Math.PI) / 180
       const halfW = (metrics.width * DOMINO_SCALE) / 2
@@ -1628,9 +1636,7 @@ export function computeCelebrationFrame({
       const u = fract(rawProgress * streakFreq + seed * 3 + normalizedIndex)
       const rMax = boardHeight * 1.15
       const r =
-        u < 0.7
-          ? rMax * Math.pow(u / 0.7, 2.2)
-          : rMax * (1 - smooth01((u - 0.7) / 0.3))
+        u < 0.7 ? rMax * Math.pow(u / 0.7, 2.2) : rMax * (1 - smooth01((u - 0.7) / 0.3))
       pathX = jumpX + Math.cos(dirAngle) * r - metrics.width / 2
       pathY = jumpY + Math.sin(dirAngle) * r - metrics.height / 2
       // Card aligned to its radial streak direction (constant per card).
@@ -1663,16 +1669,10 @@ export function computeCelebrationFrame({
         WIN_PATH.total *
         fract(rawProgress * WIN_SPEED + WIN_PHASE0 + normalizedIndex * WIN_TRAIN_SPAN)
       let seg = 0
-      while (
-        seg < WIN_PATH.count - 1 &&
-        WIN_PATH.cum[seg] + WIN_PATH.len[seg] < d
-      ) {
+      while (seg < WIN_PATH.count - 1 && WIN_PATH.cum[seg] + WIN_PATH.len[seg] < d) {
         seg += 1
       }
-      const local = Math.min(
-        1,
-        Math.max(0, (d - WIN_PATH.cum[seg]) / WIN_PATH.len[seg])
-      )
+      const local = Math.min(1, Math.max(0, (d - WIN_PATH.cum[seg]) / WIN_PATH.len[seg]))
       const mx = WIN_PATH.x0[seg] + (WIN_PATH.x1[seg] - WIN_PATH.x0[seg]) * local
       const my = WIN_PATH.y0[seg] + (WIN_PATH.y1[seg] - WIN_PATH.y0[seg]) * local
       pathX = boardWidth * mx - metrics.width / 2
@@ -1774,8 +1774,7 @@ export function computeCelebrationFrame({
           // Same closed-form geometric bounce chain as Cascade Imprint (case 33),
           // mirrored along ±gravity; below the cutoff the card has settled.
           if (remaining > 0.001) {
-            const n =
-              Math.floor(Math.log(remaining) / Math.log(params.restitution)) + 1
+            const n = Math.floor(Math.log(remaining) / Math.log(params.restitution)) + 1
             const tau = tb - bounceTotal * (1 - Math.pow(params.restitution, n - 1))
             const vn = g * params.fallTime * Math.pow(params.restitution, n)
             y = targetY + towardSource * (vn * tau - 0.5 * g * tau * tau)
@@ -1813,9 +1812,7 @@ export function computeCelebrationFrame({
       const mirrored = wedge % 2 === 1
       const precession = theta * 0.05
       const angle =
-        wedge * (TAU / 4) +
-        precession +
-        (mirrored ? TAU / 4 - localAngle : localAngle)
+        wedge * (TAU / 4) + precession + (mirrored ? TAU / 4 - localAngle : localAngle)
       pathX = centerX + Math.cos(angle) * localRadius
       pathY = centerY + Math.sin(angle) * localRadius
       rotation = (angle * 180) / Math.PI + (mirrored ? -localSpin : localSpin)

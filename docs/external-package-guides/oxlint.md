@@ -1,6 +1,6 @@
 # oxlint Guide
 
-Last refreshed: 2026-10-18
+Last refreshed: 2026-12-14
 
 ## Scope
 
@@ -19,6 +19,7 @@ Use this guide as the current source-backed reference for Soli work involving th
 - 2026-06-15 (Europe/Zurich)
 - Refresh checked 2026-07-03 (Europe/Zurich)
 - Refreshed 2026-10-18 (1.88.0 bump; sources: https://github.com/oxc-project/oxc/blob/main/apps/oxlint/CHANGELOG.md, `node_modules/oxlint/configuration_schema.json`)
+- Refreshed 2026-12-14 (1.97.0 bump; same changelog, entries 1.89.0-1.98.0)
 
 ## Primary sources
 
@@ -44,7 +45,24 @@ Use this guide as the current source-backed reference for Soli work involving th
 - Configure `react/no-unstable-nested-components` with `allowAsProps` for navigation APIs that intentionally receive icon/render components as props.
 - Prefer CLI `-A` overrides for strict mode when needed; oxlint applies CLI rule/category flags left-to-right.
 - Type-aware linting is now documented directly in Oxlint via `options.typeAware` / `--type-aware` and experimental `options.typeCheck` / `--type-check`, powered by `tsgo`. It was assessed but not enabled because broad category activation creates a separate assertion/promise policy migration; `tsgo` remains the authoritative checker for this repo.
-- The repository pins `oxlint@1.88.0` (bumped 2026-10-18 from 1.73.0).
+- The repository pins `oxlint@1.97.0` (bumped 2026-12-14 from 1.88.0; 1.98.0 was published the
+  same day and blocked by Yarn's `npmMinimalAgeGate: 1d` — take it with the next bump). Nothing
+  in 1.89-1.97 changed Soli's findings: new opt-in rules (jsdoc, jest/vitest padding, TS
+  `no-unsafe-*`), `--fix` now removes unused `oxlint-disable` directives (1.93), React Compiler
+  rules run only on files with top-level components/hooks and treat Reanimated shared values as
+  ref-like (1.91) — a reason to re-run the six disabled `react/*` compiler rules as a report
+  some day. 1.98.0 changes bare `--no-ignore` to disable ALL ignore sources (Soli does not pass
+  it).
+- **The `import` plugin only works when the tsconfig chain resolves (learned 2026-12-14)**:
+  `--tsconfig tsconfig.json` extends `expo/tsconfig.base`. Up to expo 58.0.x the `expo` package's
+  `exports` map did not list that path, oxlint's resolver could not load the extended config and
+  — silently — resolved no imports at all, so every cross-module `import/*` rule was a no-op.
+  expo 58.1 added `"./tsconfig.base": "./tsconfig.base.json"` to `exports`; with it the plugin
+  resolves modules (including `node_modules`) for the first time. The only rule that fired was
+  `import/no-named-as-default-member` on `i18next.init` / `.t` / `.changeLanguage` (5 sites) —
+  i18next's documented default-instance idiom, so the rule is `off` in `.oxlintrc.json` with a
+  comment. Quick probe if import rules ever look dead again: a tsconfig whose `extends` cannot be
+  resolved gives zero import findings and no error.
 - **React Compiler diagnostics (since 1.79.0)**: oxlint split the single `react/react-compiler`
   rule into per-category rules (`react/immutability`, `react/refs`, `react/set-state-in-effect`,
   `react/exhaustive-effect-dependencies`, `react/capitalized-calls`, `react/globals`,
