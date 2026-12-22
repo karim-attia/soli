@@ -1,0 +1,35 @@
+// Gradle init script: turns the local phone build (`yarn release`) into a DEV VARIANT
+// that installs next to the store app. Passed via `--init-script` ONLY by
+// scripts/lib/build-tools.js (buildReleaseApk); build-android.sh (`yarn build:android`,
+// the store AAB) never passes it, so the store bundle stays `ch.karimattia.soli` /
+// "Soli" / green icon without any switch inside android/.
+//
+// Why (2026-12-14): the store app on Karim's phone is delivered by Google Play and
+// signed with the Play App Signing key; a local build is signed with the upload key,
+// so installing it over the store app fails with INSTALL_FAILED_UPDATE_INCOMPATIBLE.
+// Uninstalling the store app would wipe his real history. A different applicationId
+// makes the local build a separate app with its own (empty) data.
+//
+// Why an init script and not a config plugin / app.config.js variant: nothing in the
+// generated android/ folder changes, so no `expo prebuild` is needed (not now, not when
+// switching between dev and store builds), and it survives `expo prebuild --clean`.
+// Same pattern as limit-native-jobs.init.gradle.
+// Plan: docs/product/android-dev-variant/android-dev-variant.md
+allprojects { project ->
+  // Only the app module applies this plugin.
+  project.plugins.withId('com.android.application') {
+    // finalizeDsl runs after android/app/build.gradle was evaluated and before AGP locks
+    // the DSL and creates the variants.
+    project.extensions.getByName('androidComponents').finalizeDsl { android ->
+      // applicationId only — the namespace (Java package of MainActivity, R, BuildConfig)
+      // stays ch.karimattia.soli. Component: ch.karimattia.soli.dev/ch.karimattia.soli.MainActivity
+      android.defaultConfig.applicationIdSuffix = '.dev'
+      // Label + icon background. A build-type res folder outranks src/main/res in the
+      // resource merge; `resValue` would instead fail with a duplicate-resource error
+      // because both names already exist in src/main/res/values.
+      android.sourceSets.getByName('release').res.srcDir(
+        project.rootProject.file('../scripts/dev-variant-res')
+      )
+    }
+  }
+}

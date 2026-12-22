@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Dev-variant overrides for local `yarn release` builds only (wired up by
+  scripts/dev-variant.init.gradle as an extra res folder of the `release` build type,
+  which outranks android/app/src/main/res in AGP's resource merge).
+  Never part of the store AAB. Plan: docs/product/android-dev-variant/android-dev-variant.md
+-->
+<resources>
+  <!-- Launcher label, so the dev app is told apart from the store "Soli". -->
+  <string name="app_name">Soli Dev</string>
+  <!-- Adaptive-icon background: purple instead of the store green #416F57. Only the
+       background changes; the gold/red/navy artwork keeps its contrast on this hue.
+       The splash background deliberately stays green: splash changes are tested on
+       this build and must look like the store splash. -->
+  <color name="iconBackground">#7E57C2</color>
+</resources>

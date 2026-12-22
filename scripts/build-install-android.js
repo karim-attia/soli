@@ -16,7 +16,7 @@
  */
 
 const {
-  PACKAGE_NAME,
+  ANDROID_PACKAGE_NAME,
   LOG_MONITOR_MODES,
   log,
   logError,
@@ -185,7 +185,7 @@ const main = async () => {
 
   if (autoSolve) {
     // Stop the app before building so the fresh install starts a clean demo.
-    await adbShell(deviceSerial, ['shell', 'am', 'force-stop', PACKAGE_NAME])
+    await adbShell(deviceSerial, ['shell', 'am', 'force-stop', ANDROID_PACKAGE_NAME])
     log(`Running auto-solve demo playlist (${DEMO_GAME_COUNT} game(s)).`)
   }
 

@@ -207,4 +207,20 @@ for abi in $(unzip -Z1 "${AAB_PATH}" 'base/lib/*' | cut -d/ -f3 | sort -u); do
   echo "ABI ${abi}: solver present"
 done
 
+# Guard: `yarn release` builds a dev variant (ch.karimattia.soli.dev, "Soli Dev",
+# purple icon) through scripts/dev-variant.init.gradle and shares app/build with
+# this build. This script never passes that init script, so Gradle re-merges the
+# store manifest/resources — the check makes a leak impossible to miss instead of
+# trusting incremental builds (Play would reject the wrong id, but NOT a wrong
+# label/icon). Both files are protobuf with plain UTF-8 strings, hence grep -a.
+# No `grep -q`: its early exit SIGPIPEs unzip and pipefail would turn a HIT into
+# "not found".
+IDENTITY="$(unzip -p "${AAB_PATH}" base/manifest/AndroidManifest.xml base/resources.pb |
+  grep -aoE 'ch\.karimattia\.soli(\.dev)?|Soli Dev' | sort -u | tr '\n' ' ' || true)"
+if [ "${IDENTITY}" != "ch.karimattia.soli " ]; then
+  echo "Error: ${AAB_PATH} is not a clean store build (found: ${IDENTITY:-nothing})"
+  exit 1
+fi
+echo "Store identity: ch.karimattia.soli, no dev-variant id/label"
+
 echo "Build completed: android/${AAB_PATH}"

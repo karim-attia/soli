@@ -33,6 +33,18 @@ if (process.env.NO_COLOR) {
 }
 
 const PACKAGE_NAME = 'ch.karimattia.soli'
+// Android phone builds (`yarn release`) are a DEV VARIANT with its own
+// applicationId, installed next to the Play-delivered store app (which is signed
+// by the Play App Signing key, so an upload-key build can never update it —
+// INSTALL_FAILED_UPDATE_INCOMPATIBLE). The suffix comes from
+// scripts/dev-variant.init.gradle; the Java namespace stays PACKAGE_NAME, hence
+// the fully qualified activity (`<pkg>/.MainActivity` would resolve to
+// ch.karimattia.soli.dev.MainActivity, which does not exist). Never point local
+// tooling at PACKAGE_NAME on Android: that is the store app with Karim's real
+// history. iOS keeps PACKAGE_NAME (no dev variant there).
+// Plan: docs/product/android-dev-variant/android-dev-variant.md
+const ANDROID_PACKAGE_NAME = `${PACKAGE_NAME}.dev`
+const ANDROID_MAIN_COMPONENT = `${ANDROID_PACKAGE_NAME}/${PACKAGE_NAME}.MainActivity`
 const APP_LOG_PREFIX = '[SoliDev]'
 const REPOSITORY_ROOT = path.resolve(__dirname, '..', '..')
 const ENV_FILE_PATH = path.join(REPOSITORY_ROOT, '.env')
@@ -665,6 +677,10 @@ const buildReleaseApk = async ({ logFilePath = createBuildLogFilePath() } = {}) 
         // on 2026-11-24). --max-workers stops parallel CMake tasks multiplying it.
         '--init-script',
         path.join(__dirname, '..', 'limit-native-jobs.init.gradle'),
+        // Dev variant (applicationId .dev, label "Soli Dev", purple icon) — only
+        // here, never in build-android.sh, so the store AAB stays untouched.
+        '--init-script',
+        path.join(__dirname, '..', 'dev-variant.init.gradle'),
         `--max-workers=${process.env.SOLI_NATIVE_JOBS || 1}`,
       ],
       {
@@ -762,7 +778,7 @@ const verifyInstallLanded = async (deviceSerial) => {
   const expectedVersionCode = readExpectedVersionCode()
   const { stdout } = await runCommand(
     'adb',
-    ['-s', deviceSerial, 'shell', 'dumpsys', 'package', PACKAGE_NAME],
+    ['-s', deviceSerial, 'shell', 'dumpsys', 'package', ANDROID_PACKAGE_NAME],
     { capture: true, silent: true }
   )
 
@@ -777,12 +793,12 @@ const verifyInstallLanded = async (deviceSerial) => {
   const failureDetails = `installed versionCode=${installedVersionCode || 'unknown'} (expected ${expectedVersionCode}), lastUpdateTime=${lastUpdateTimeRaw ?? 'unknown'}`
   if (installedVersionCode !== expectedVersionCode) {
     throw new Error(
-      `Install verification failed: ${failureDetails}. The device is running a stale build — try "adb uninstall ${PACKAGE_NAME}" and check the device connection, then rerun.`
+      `Install verification failed: ${failureDetails}. The device is running a stale build — try "adb uninstall ${ANDROID_PACKAGE_NAME}" and check the device connection, then rerun.`
     )
   }
   if (updateAgeMs === null || updateAgeMs > INSTALL_FRESHNESS_WINDOW_MS) {
     throw new Error(
-      `Install verification failed: ${failureDetails} is not recent (expected an update within the last ${INSTALL_FRESHNESS_WINDOW_MS / 60000} minutes). The install likely did not land — try "adb uninstall ${PACKAGE_NAME}" and check the device connection, then rerun.`
+      `Install verification failed: ${failureDetails} is not recent (expected an update within the last ${INSTALL_FRESHNESS_WINDOW_MS / 60000} minutes). The install likely did not land — try "adb uninstall ${ANDROID_PACKAGE_NAME}" and check the device connection, then rerun.`
     )
   }
   log(
@@ -888,7 +904,7 @@ const createLauncher = ({ deviceSerial, uri }) => {
         'android.intent.action.VIEW',
         '-d',
         quoteAndroidShellArg(targetUri),
-        `${PACKAGE_NAME}/.MainActivity`,
+        ANDROID_MAIN_COMPONENT,
       ],
       { capture: true, silent: true }
     )
@@ -1125,6 +1141,7 @@ const createLogMonitor = ({ mode, logcat, launchApp, totalTimeoutMs }) => {
 
 module.exports = {
   PACKAGE_NAME,
+  ANDROID_PACKAGE_NAME,
   APP_LOG_PREFIX,
   REPOSITORY_ROOT,
   ENV_FILE_PATH,

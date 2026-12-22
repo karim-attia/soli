@@ -22,6 +22,15 @@ const fs = require('fs')
 const path = require('path')
 
 const PACKAGE_NAME = 'ch.karimattia.soli'
+// Android: links go to the DEV VARIANT that `yarn release` installs next to the
+// store app (applicationId suffix from scripts/dev-variant.init.gradle; the
+// activity class keeps the base namespace, so it is spelled out in full). Both
+// apps register soli:// and the karimattia.ch deal links — the explicit
+// component is what keeps a link from opening a chooser or landing in the store
+// app with Karim's real games. Same constants as scripts/lib/build-tools.js.
+// Plan: docs/product/android-dev-variant/android-dev-variant.md
+const ANDROID_PACKAGE_NAME = `${PACKAGE_NAME}.dev`
+const ANDROID_MAIN_COMPONENT = `${ANDROID_PACKAGE_NAME}/${PACKAGE_NAME}.MainActivity`
 const UNLOCK_SCRIPT = path.join(__dirname, 'android-unlock-pattern.sh')
 const ANDROID_READY_SCRIPT = path.join(__dirname, 'android-ready.sh')
 const USAGE =
@@ -47,19 +56,23 @@ const SHORTCUTS = {
   },
   nearwin: {
     cold: true,
-    build: ([left]) =>
-      `soli://?demo=nearwin${left !== undefined ? `&left=${left}` : ''}`,
+    build: ([left]) => `soli://?demo=nearwin${left !== undefined ? `&left=${left}` : ''}`,
   },
   seedhistory: {
     cold: false,
-    build: ([action]) => `soli://?seedHistory=${action === 'clear' ? 'clear' : 'default'}`,
+    build: ([action]) =>
+      `soli://?seedHistory=${action === 'clear' ? 'clear' : 'default'}`,
   },
   // Vegas fixtures (scoring plan round 3): `yarn vegas [deal|lastpass|nearwin] [left]`.
   vegas: {
     cold: true,
     build: ([stage, left]) => {
       const mode =
-        stage === 'lastpass' ? 'vegaslastpass' : stage === 'nearwin' ? 'vegasnearwin' : 'vegas'
+        stage === 'lastpass'
+          ? 'vegaslastpass'
+          : stage === 'nearwin'
+            ? 'vegasnearwin'
+            : 'vegas'
       return `soli://?demo=${mode}${left !== undefined ? `&left=${left}` : ''}`
     },
   },
@@ -125,7 +138,9 @@ const resolveUrlAndCold = (options) => {
   // verification. iOS: `simctl openurl` on an https URL opens Safari unless the
   // universal-link association is live — use the soli://soli/deal/… twin there.
   if (!first.startsWith('soli://') && !first.startsWith('https://karimattia.ch/')) {
-    fail(`Not a shortcut, soli:// URL or https://karimattia.ch/ link: "${first}".\n${USAGE}`)
+    fail(
+      `Not a shortcut, soli:// URL or https://karimattia.ch/ link: "${first}".\n${USAGE}`
+    )
   }
   if (shortcutArgs.length) {
     fail(`Unexpected extra argument "${shortcutArgs[0]}" after a raw URL.`)
@@ -163,13 +178,17 @@ const resolveAndroidSerial = (explicit) => {
     // Self-heal: android-ready.sh reconnects wireless adb (same bounded
     // discovery as yarn release), pins to :5555, wakes, and unlocks; inherit
     // stdio so its progress lines reach the caller.
-    console.log('[deeplink] No adb device connected — running scripts/android-ready.sh...')
+    console.log(
+      '[deeplink] No adb device connected — running scripts/android-ready.sh...'
+    )
     const ready = spawnSync(ANDROID_READY_SCRIPT, [], { stdio: 'inherit' })
     if (ready.status === 0) {
       serials = listAndroidSerials()
     }
     if (!serials.length) {
-      fail('No adb device reachable even after android-ready.sh. Use --ios for the simulator.')
+      fail(
+        'No adb device reachable even after android-ready.sh. Use --ios for the simulator.'
+      )
     }
   }
   if (serials.length > 1) {
@@ -194,9 +213,7 @@ const main = () => {
     : resolvedUrl
   // Auto nonce unless the caller already controls the fragment or wants dedup.
   const url =
-    options.retry && !baseUrl.includes('#')
-      ? `${baseUrl}#retry-${Date.now()}`
-      : baseUrl
+    options.retry && !baseUrl.includes('#') ? `${baseUrl}#retry-${Date.now()}` : baseUrl
   // Android-first: phone when connected, sim as fallback (see header comment).
   const target =
     options.target ??
@@ -215,14 +232,22 @@ const main = () => {
       run(UNLOCK_SCRIPT, ['--serial', serial])
     }
     if (cold) {
-      run('adb', ['-s', serial, 'shell', 'am', 'force-stop', PACKAGE_NAME])
+      run('adb', ['-s', serial, 'shell', 'am', 'force-stop', ANDROID_PACKAGE_NAME])
     }
     // Inner single quotes survive adb's arg join and protect ?/&/# from the
     // DEVICE shell (am start runs through it).
     const result = run('adb', [
-      '-s', serial, 'shell', 'am', 'start', '-W',
-      '-a', 'android.intent.action.VIEW',
-      '-d', `'${url}'`, `${PACKAGE_NAME}/.MainActivity`,
+      '-s',
+      serial,
+      'shell',
+      'am',
+      'start',
+      '-W',
+      '-a',
+      'android.intent.action.VIEW',
+      '-d',
+      `'${url}'`,
+      ANDROID_MAIN_COMPONENT,
     ])
     process.stdout.write(result.stdout || '')
     if (result.status !== 0) {
@@ -243,7 +268,9 @@ const main = () => {
   if (result.status !== 0) {
     fail(`simctl openurl failed: ${(result.stderr || '').trim()}`)
   }
-  console.log(`[deeplink] Delivered${cold ? ' cold' : ''} to booted iOS simulator: ${url}`)
+  console.log(
+    `[deeplink] Delivered${cold ? ' cold' : ''} to booted iOS simulator: ${url}`
+  )
 }
 
 main()
