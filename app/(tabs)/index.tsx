@@ -1,5 +1,5 @@
 import { useCallback, useLayoutEffect, useState } from 'react'
-import { Platform, ScrollView, StyleSheet, View } from 'react-native'
+import { Platform, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native'
 import { useNavigation } from 'expo-router'
 
 import { KlondikeGameSession } from '../../src/features/klondike/components/KlondikeGameSession'
@@ -144,6 +144,12 @@ const DemoChoiceSheet = ({
   onResetUndoHint,
   onSeedHistory,
 }: DemoChoiceSheetProps) => {
+  // Explicit width, like the History sheet (history.tsx `contentWidth`): AppSheet's
+  // `RNHostView matchContents` measures its child without a width limit, so this content
+  // grew as wide as the whole Celebration chip row and the sheet centred it — only the
+  // middle button of each row was on screen, "Undo hint" out of reach, on Android and iOS
+  // (I12, docs/product/android-sheet-accessibility). 32 = Expo UI's 16 per side of padding.
+  const { width } = useWindowDimensions()
   return (
     <AppSheet isPresented={isPresented} onDismiss={onDismiss}>
       {/* No Cancel button on purpose: the @expo/ui BottomSheet is natively
@@ -152,11 +158,8 @@ const DemoChoiceSheet = ({
           AppButton (36 px, the old Tamagui size="$3") + tight gaps: the Android
           sheet detent clipped a sixth option with default-size buttons (device
           smoke 2026-07-06). Since @expo/ui 58.1.0 the Android sheet opens at
-          content height, so that clipping is gone (device test 2026-12-21).
-          Still open on Android: the content is wider than the screen, only
-          the middle button of each row is visible (dependency-upgrades-2026-12
-          I12) — use the deep links (`yarn scrubtest`, `?reset=undoHint`, …). */}
-      <View style={styles.sheet}>
+          content height, so that clipping is gone (device test 2026-12-21). */}
+      <View style={[styles.sheet, { width: Math.max(1, width - 32) }]}>
         {/* No dismiss hint on purpose: internal dev-only sheet, swipe/scrim
             dismissal is the platform convention (user feedback 2026-07-06). */}
         <AppText variant="plain" style={styles.sheetTitle}>
@@ -318,9 +321,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: HEADER_ACTION_GAP,
   },
+  // No horizontal padding of its own: Expo UI's sheet already pads 16 per side (the
+  // History sheet relies on the same). With both, three-button rows cut their labels
+  // ("Clear seed…", device check 2026-12-22).
   sheet: {
     gap: SPACE[2],
-    padding: SPACE[4],
+    paddingTop: SPACE[4],
     paddingBottom: SPACE[5],
   },
   sheetTitle: {
